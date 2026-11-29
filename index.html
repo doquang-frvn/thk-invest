@@ -359,12 +359,100 @@ const P = [
  ["🎪","Quảng trường, sân lễ hội",5,"0,3 ha cho lễ hội và sự kiện ngoài trời."],
  ["💧","Hồ và suối cảnh quan",7,"3,5 ha mặt nước chạy qua khu nghỉ dưỡng."]
 ];
+/* ===== bộ dựng sơ đồ động ===== */
+const SCSS=`
+.ring{fill:none;stroke:#d8b45a;stroke-opacity:.25;stroke-width:1.2}
+.nd{font:600 15px "Be Vietnam Pro",sans-serif;fill:#f4eedd}
+.sb{font:400 12px "Be Vietnam Pro",sans-serif;fill:#a9b8a8}
+.kk{font:700 24px "Playfair Display",serif;fill:#f1d78e}
+.cam{animation:cam 2.1s cubic-bezier(.25,.8,.25,1) forwards}
+@keyframes cam{from{transform:scale(2.7)}to{transform:scale(1)}}
+.draw{stroke-dasharray:1;stroke-dashoffset:1;animation:draw 1s ease forwards;animation-delay:var(--d)}
+@keyframes draw{to{stroke-dashoffset:0}}
+.ants{opacity:0;animation:ants 1.1s linear infinite,fin .5s ease forwards}
+@keyframes ants{to{stroke-dashoffset:-28}}
+@keyframes fin{to{opacity:1}}
+.pop{opacity:0;animation:pop .55s cubic-bezier(.2,.9,.3,1.45) forwards;transform-box:fill-box;transform-origin:center}
+@keyframes pop{0%{opacity:0;transform:translateY(14px) scale(.4)}100%{opacity:1;transform:none}}
+.pl{animation:pp 2.2s ease-out infinite;transform-origin:center;transform-box:fill-box}
+.pl2{animation:pp 2.2s ease-out 1.1s infinite;transform-origin:center;transform-box:fill-box}
+@keyframes pp{0%{opacity:.8;transform:scale(.5)}100%{opacity:0;transform:scale(3)}}`;
+function SC(o){
+ const el=o.els.map(e=>{
+  if(e.ring2)return `<circle class="ring" cx="${e.ring2[0]}" cy="${e.ring2[1]}" r="${e.ring2[2]}"/>`;
+  if(e.p){const d=e.d||0,w=e.w||2.6;let s='';
+   if(!e.nobase)s+=`<path d="${e.p}" fill="none" stroke="${e.c}" stroke-opacity=".4" stroke-width="${w}" stroke-linecap="round" pathLength="1" class="draw" style="--d:${d}s"/>`;
+   s+=`<path d="${e.p}" fill="none" stroke="${e.c}" stroke-width="${w}" stroke-linecap="round" class="ants" style="stroke-dasharray:${e.dash||'7 7'};animation-delay:0s,${d+.85}s"/>`;
+   return s}
+  if(e.n){const[x,y]=e.n,dx=e.dx??12,dy=e.dy??5,a=e.anchor?`text-anchor="${e.anchor}"`:'';
+   return `<g class="pop" style="animation-delay:${e.d||0}s">`+
+    (e.big?`<circle class="pl" cx="${x}" cy="${y}" r="12" fill="none" stroke="${e.c}" stroke-width="2"/><circle class="pl2" cx="${x}" cy="${y}" r="12" fill="none" stroke="${e.c}" stroke-width="2"/>`:
+           `<circle class="pl" cx="${x}" cy="${y}" r="8" fill="none" stroke="${e.c}" stroke-width="1.6"/>`)+
+    `<circle cx="${x}" cy="${y}" r="${e.r||(e.big?8.5:5.5)}" fill="${e.c}" stroke="#08170f" stroke-width="2.2"/>`+
+    (e.label?`<text class="nd" x="${x+dx}" y="${y+dy}" ${a} ${e.big?'style="fill:#f1d78e;font-size:17px"':''}>${e.label}</text>`:'')+
+    (e.sub?`<text class="sb" x="${x+dx}" y="${y+dy+16}" ${a}>${e.sub}</text>`:'')+
+    (e.km?`<text class="kk" x="${x+dx}" y="${y+dy+(e.sub?42:28)}" ${a}>${e.km}</text>`:'')+`</g>`}
+  if(e.t)return `<g class="pop" style="animation-delay:${e.d||0}s"><text class="${e.cls||'sb'}" x="${e.t[0]}" y="${e.t[1]}" ${e.anchor?`text-anchor="${e.anchor}"`:''} ${e.fill?`style="fill:${e.fill}"`:''}>${e.text}</text></g>`;
+  return ''}).join('');
+ return `<svg viewBox="0 0 640 400" style="width:100%;height:auto;display:block"><style>${SCSS}</style>
+ <g class="cam" style="transform-origin:${o.z[0]}px ${o.z[1]}px">${el}</g>
+ ${o.note?`<text class="sb" x="12" y="392">${o.note}</text>`:''}
+ <g><text class="sb" x="608" y="24" text-anchor="middle">B</text><path d="M608,30 l0,22 M608,30 l-4,8 M608,30 l4,8" stroke="#a9b8a8" fill="none" stroke-width="1.5"/></g></svg>`}
+const DA={n:[210,118],c:"#f1d78e",big:1,label:"DỰ ÁN",dx:16,dy:-4,d:.15,sub:"VQG Tam Đảo · Bắc hồ Đại Lải"};
 const L = [
  {t:"Vị trí",h:"Trong quần thể Vườn quốc gia Tam Đảo",html:`<ul><li>Xã Trung Mỹ, phía Bắc hồ Đại Lải</li><li>Nằm trong Vùng Thủ đô Hà Nội và Vùng kinh tế trọng điểm Bắc Bộ</li><li>Thuộc hành lang kinh tế Lào Cai – Hà Nội – Hải Phòng – Quảng Ninh</li></ul>`},
- {t:"Khoảng cách",h:"Gần Hà Nội, gần sân bay",html:`<div class="km"><div><b>50</b><small>km tới trung tâm Hà Nội</small></div><div><b>28</b><small>km tới sân bay Nội Bài</small></div><div><b>120</b><small>km tới cảng Hải Phòng</small></div></div>`},
- {t:"Giao thông hiện có",h:"Đã có trục kết nối",html:`<ul><li>Cao tốc Hà Nội – Lào Cai</li><li>Quốc lộ 2, 2B, 2C</li><li>Đường sắt Hà Nội – Lào Cai</li></ul>`},
- {t:"Giao thông quy hoạch",h:"Hạ tầng sẽ đến thêm",html:`<ul><li>Vành đai 4,5 và vành đai 5 của Thủ đô Hà Nội</li><li>Đường sắt Hà Nội – Lào Cai khổ rộng 1,43 m</li><li>Đường sắt du lịch Nội Bài – Vĩnh Phúc</li><li>Xe buýt nhanh (BRT) và xe điện nhẹ (LRT)</li></ul>`},
- {t:"Điểm đến lân cận",h:"Giữa vành đai du lịch sẵn có",html:`<ul><li>Hồ Đại Lải ngay phía Nam</li><li>Tam Đảo, Tam Đảo 2 và Vườn quốc gia Tam Đảo</li><li>Danh thắng Tây Thiên, Thiền viện Trúc Lâm Tuệ Đức</li><li>Chuỗi hồ Bắc Đại Lải: Thanh Lanh, Đồng Câu, Thanh Cao, Lập Đinh…</li></ul>`}
+ {t:"Khoảng cách",h:"Gần Hà Nội, gần sân bay",html:SC({z:[210,118],note:"Vòng tròn vẽ theo đúng tỷ lệ khoảng cách · hướng mang tính minh họa · số liệu theo hồ sơ đề xuất",els:[
+  {ring2:[210,118,62]},{ring2:[210,118,110]},{ring2:[210,118,264]},
+  {t:[210,48],text:"28 km",anchor:"middle",d:2.3},{t:[210,22],text:"50 km",anchor:"middle",d:2.5},{t:[462,80],text:"120 km",d:2.7},
+  {p:"M210,118 Q232,150 236,174",c:"#57c8c2",d:.6},
+  {p:"M210,118 Q196,180 200,226",c:"#f0b84a",d:1.0},
+  {p:"M210,118 Q310,210 387,312",c:"#5ab4f0",d:1.4},
+  DA,
+  {n:[236,174],c:"#57c8c2",label:"✈ Sân bay Nội Bài",km:"28 km",dx:18,dy:-2,d:1.5},
+  {n:[200,226],c:"#f0b84a",label:"★ Trung tâm Hà Nội",km:"50 km",dx:-17,dy:30,d:1.9},
+  {n:[387,312],c:"#5ab4f0",label:"⚓ Cảng Hải Phòng",km:"120 km",dx:18,dy:-2,d:2.3}]})},
+ {t:"Giao thông hiện có",h:"Đã có trục kết nối",html:SC({z:[210,118],note:"Sơ đồ minh họa, không theo tỷ lệ bản đồ · các tuyến theo hồ sơ đề xuất",els:[
+  {p:"M300,330 C230,280 150,220 90,140 S30,60 18,28",c:"#f0b84a",w:3.4,d:.5},
+  {p:"M300,330 C255,285 195,232 150,212 S70,220 38,222",c:"#57c8c2",d:.9},
+  {p:"M150,212 C150,160 150,110 152,62",c:"#57c8c2",w:2,d:1.3},
+  {p:"M150,212 C120,180 90,150 62,122",c:"#57c8c2",w:2,d:1.4},
+  {p:"M312,338 C260,300 180,255 120,225 S40,185 16,168",c:"#cfc6ae",w:2.2,dash:"2 7",nobase:1,d:1.6},
+  DA,
+  {n:[300,330],c:"#f0b84a",label:"Hà Nội",d:.8,dx:14},
+  {n:[150,212],c:"#57c8c2",label:"Vĩnh Yên",d:1.2,dx:-12,anchor:"end"},
+  {t:[118,92],text:"Cao tốc Hà Nội – Lào Cai",cls:"nd",fill:"#f0b84a",d:1.5},
+  {t:[26,20],text:"đi Lào Cai ↖",d:1.7},
+  {t:[196,258],text:"Quốc lộ 2 · 2B · 2C",cls:"nd",fill:"#57c8c2",d:1.9},
+  {t:[152,50],text:"đi Tam Đảo ↑",d:2.0,anchor:"middle"},
+  {t:[270,362],text:"Đường sắt Hà Nội – Lào Cai (khổ 1 m)",anchor:"end",d:2.2}]})},
+ {t:"Giao thông quy hoạch",h:"Hạ tầng sẽ đến thêm",html:SC({z:[210,118],note:"Các tuyến theo định hướng quy hoạch nêu trong hồ sơ · sơ đồ minh họa, không theo tỷ lệ bản đồ",els:[
+  {p:"M40,388 C140,300 240,200 360,180 S560,260 612,330",c:"#7bd88f",w:3,d:.5},
+  {p:"M110,392 C200,320 280,260 400,255 S560,320 600,370",c:"#57c8c2",w:2.4,d:.9},
+  {p:"M316,340 C250,296 170,250 110,220 S30,175 12,158",c:"#cfc6ae",w:2.4,dash:"12 6",nobase:1,d:1.3},
+  {p:"M330,252 C300,220 262,186 234,158",c:"#f27fb2",w:3.2,d:1.6},
+  {p:"M150,212 C185,214 215,215 248,216",c:"#5ab4f0",w:2,d:1.9},
+  DA,
+  {n:[300,330],c:"#57c8c2",label:"Hà Nội",d:.7,dx:14},
+  {n:[330,252],c:"#f27fb2",label:"Sân bay Nội Bài",d:1.5,dx:14,dy:-9},
+  {t:[440,205],text:"Vành đai 5",cls:"nd",fill:"#7bd88f",d:1.1},
+  {t:[432,296],text:"Vành đai 4,5",d:1.3},
+  {t:[318,146],text:"Đường sắt du lịch Nội Bài – Vĩnh Phúc",cls:"nd",fill:"#f27fb2",d:2.2},
+  {t:[16,142],text:"Đường sắt khổ rộng 1,43 m",d:1.8},
+  {t:[152,242],text:"BRT · LRT đô thị",d:2.4}]})},
+ {t:"Điểm đến lân cận",h:"Giữa vành đai du lịch sẵn có",html:SC({z:[210,118],note:"Sơ đồ minh họa, không theo tỷ lệ bản đồ · các điểm đến nêu trong hồ sơ đề xuất",els:[
+  {p:"M210,118 L240,170",c:"#5ab4f0",w:2,d:.5},
+  {p:"M210,118 L152,60",c:"#7bd88f",w:2,d:.8},
+  {p:"M210,118 L228,38",c:"#7bd88f",w:2,d:1.0},
+  {p:"M210,118 L112,82",c:"#f0b84a",w:2,d:1.2},
+  {p:"M210,118 L54,130",c:"#f0b84a",w:2,d:1.4},
+  {p:"M210,118 L298,96",c:"#57c8c2",w:2,d:1.6},
+  DA,
+  {n:[240,170],c:"#5ab4f0",label:"Hồ Đại Lải",sub:"ngay phía Nam dự án",d:1.1,dx:14},
+  {n:[152,60],c:"#7bd88f",label:"Tam Đảo",d:1.4,dx:-12,anchor:"end"},
+  {n:[228,38],c:"#7bd88f",label:"Tam Đảo 2",d:1.6,dx:14},
+  {n:[112,82],c:"#f0b84a",label:"Tây Thiên",d:1.8,dx:-12,anchor:"end"},
+  {n:[54,130],c:"#f0b84a",label:"Thiền viện Trúc Lâm Tuệ Đức",d:2.0,dx:-6,dy:24,anchor:"start"},
+  {n:[298,96],c:"#57c8c2",label:"Chuỗi hồ Bắc Đại Lải",sub:"Thanh Lanh · Đồng Câu · Thanh Cao · Lập Đinh",d:2.2,dx:14}]})}
 ];
 const $=s=>document.querySelector(s), fmt=(n,d=0)=>n.toLocaleString("vi-VN",{minimumFractionDigits:d,maximumFractionDigits:d});
 const secs=[...document.querySelectorAll("section")];
