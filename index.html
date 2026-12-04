@@ -214,7 +214,13 @@ footer{padding:26px 6vw 40px;color:var(--mute);font-size:12.5px;border-top:1px s
 @media (max-width:520px){.cards{grid-template-columns:1fr}.flip{height:130px}}
 
 #locframe{display:flex;justify-content:center;background:#e9ebe8}
-#locframe img{width:auto;max-width:100%;max-height:60vh}
+#locframe img{width:auto;max-width:100%;max-height:52vh}
+#locframe::after{display:none}
+#lg{display:flex;flex-wrap:wrap;gap:5px 12px;margin-top:10px;font-size:12px;color:var(--cream)}
+#lg span{display:inline-flex;align-items:center;gap:5px;cursor:pointer}
+#lg span:hover{color:var(--gold2)}
+#lg i{font-style:normal;width:18px;height:18px;border-radius:50%;display:inline-grid;place-items:center;color:#10210f;font-weight:700;font-size:11px}
+#lg em{flex-basis:100%;font-style:normal;color:var(--mute);font-size:11.5px}
 .zc .bd{left:8px;top:8px;bottom:auto;font-size:11px;padding:3px 7px}
 body.rvw .zc .open{display:none}
 .sw{display:flex;gap:8px;margin-bottom:10px}
@@ -259,7 +265,7 @@ body.rvw #rvwbar{display:block}
   <h2 class="rv d1">Trong quần thể <em>VQG Tam Đảo</em>, thuộc Vùng Thủ đô</h2>
   <p class="lead rv d2">Bấm từng mục bên phải để xem vì sao vị trí này thuận lợi cho du lịch nghỉ dưỡng cuối tuần.</p>
   <div class="two rv d2">
-    <div><div class="sw" id="sw"></div><div class="frame" data-zoom id="locframe"></div></div>
+    <div><div class="sw" id="sw"></div><div class="frame" data-zoom id="locframe"></div><div id="lg"></div></div>
     <div>
       <div class="tabs" id="ltabs"></div>
       <div class="pane" id="lpane"></div>
@@ -494,7 +500,30 @@ const io=new IntersectionObserver(es=>es.forEach(e=>{if(!e.isIntersecting)return
 
 /* vị trí */
 const MAPS=[["VT-1","Vị trí dự án"],["VT-2","Bản đồ vùng"]];
-function map(i){[...$("#sw").children].forEach((b,j)=>b.classList.toggle("on",i===j));const f=$("#locframe");f.innerHTML=pic(MAPS[i][0]);f.classList.remove("swap");void f.offsetWidth;f.classList.add("swap")}
+const VZ=[
+ {k:3,lb:"Cây xanh dịch vụ",chip:[600,480],pts:"790,272 852,290 878,442 700,622 592,762 553,782 558,722 608,642 613,502 700,480 742,330"},
+ {k:8,lb:"Cây xanh lâm nghiệp",chip:[585,812],pts:"560,790 700,632 810,570 950,582 1140,548 1197,570 1190,612 1060,682 960,722 850,742 740,862 690,1002 640,1082 540,1112 520,1062 540,962 510,942"},
+ {k:6,lb:"Cây xanh cảnh quan",chip:[205,890],pts:"430,745 512,735 502,800 470,942 340,992 335,962 420,832"},
+ {k:1,pin:[232,1085],pts:"118,1075 340,995 412,970 362,1010 346,1040 352,1122 280,1166 190,1152"},
+ {k:4,lb:"Nghỉ dưỡng 160 biệt thự",chip:[440,1218],pts:"420,970 500,950 540,1000 520,1070 545,1112 560,1160 600,1186 690,1180 706,1150 690,1232 680,1272 630,1342 585,1392 545,1332 500,1332 430,1312 430,1200 410,1160 400,1130 450,1112 510,1076 470,1000"},
+ {k:5,pin:[418,1022],pts:"345,1040 360,1000 420,985 480,1000 500,1030 470,1056 400,1046 370,1062"},
+ {k:2,pin:[752,1140],pts:"706,1150 722,1108 795,1146 770,1166 700,1178"},
+ {k:7,pin:[733,752],ell:[[733,752,46,38],[392,1090,42,52],[540,1312,40,22]]}
+];
+function VOV(){const zc=k=>Z.find(a=>a.k===k),oc=k=>`onclick="event.stopPropagation();openZone(${k},this)"`;
+ let s='',top='';
+ VZ.forEach(v=>{const z=zc(v.k),c=z.c;
+  if(v.pts)s+=`<polygon points="${v.pts}" fill="${c}" fill-opacity=".62" stroke="${c}" stroke-width="5" stroke-linejoin="round" ${oc(v.k)}><title>Phân khu ${v.k}: ${z.short}</title></polygon>`;
+  if(v.ell)v.ell.forEach(e=>s+=`<ellipse cx="${e[0]}" cy="${e[1]}" rx="${e[2]}" ry="${e[3]}" fill="${c}" fill-opacity=".9" stroke="#fff" stroke-width="3" ${oc(v.k)}><title>Phân khu ${v.k}: ${z.short}</title></ellipse>`);
+  if(v.chip){const[x,y]=v.chip,w=72+v.lb.length*16.5;
+   top+=`<g ${oc(v.k)}><rect x="${x}" y="${y}" width="${w}" height="54" rx="27" fill="#08170f" fill-opacity=".94" stroke="${c}" stroke-width="3"/><circle cx="${x+27}" cy="${y+27}" r="21" fill="${c}"/><text x="${x+27}" y="${y+37}" text-anchor="middle" style="font:700 28px 'Be Vietnam Pro',sans-serif;fill:#10210f">${v.k}</text><text x="${x+58}" y="${y+38}" style="font:600 30px 'Be Vietnam Pro',sans-serif;fill:#f4eedd">${v.lb}</text></g>`}
+  if(v.pin){const[x,y]=v.pin;
+   top+=`<g ${oc(v.k)}><circle class="vp" cx="${x}" cy="${y}" r="26" fill="none" stroke="${c}" stroke-width="4"/><circle cx="${x}" cy="${y}" r="25" fill="${c}" stroke="#fff" stroke-width="5"/><text x="${x}" y="${y+10}" text-anchor="middle" style="font:700 28px 'Be Vietnam Pro',sans-serif;fill:#10210f">${v.k}</text><title>Phân khu ${v.k}: ${z.short}</title></g>`}});
+ return `<svg viewBox="0 0 1281 1650" preserveAspectRatio="none" style="position:absolute;inset:0;width:100%;height:100%"><style>.vov polygon,.vov ellipse,.vov g{cursor:pointer}.vov polygon{transition:fill-opacity .3s}.vov polygon:hover{fill-opacity:.85}.vp{animation:vpp 2.2s ease-out infinite;transform-origin:center;transform-box:fill-box}@keyframes vpp{0%{opacity:.9;transform:scale(1)}100%{opacity:0;transform:scale(2.6)}}</style><g class="vov">${s}${top}</g></svg>`}
+function map(i){[...$("#sw").children].forEach((b,j)=>b.classList.toggle("on",i===j));const f=$("#locframe");
+ f.innerHTML=`<span style="position:relative;display:inline-block;line-height:0">${pic(MAPS[i][0])}${i===0?VOV():""}</span>`;
+ $("#lg").innerHTML=i===0?Z.map(z=>`<span onclick="openZone(${z.k},this)"><i style="background:${z.c}">${z.k}</i>${z.short}</span>`).join("")+`<em>Ranh 8 phân khu tô màu mang tính minh họa · bấm vào vùng màu để mở chi tiết</em>`:"";
+ f.classList.remove("swap");void f.offsetWidth;f.classList.add("swap")}
 MAPS.forEach((m,i)=>{const b=document.createElement("button");b.textContent=m[1];b.onclick=()=>map(i);$("#sw").appendChild(b)});map(0);
 function loc(i){[...$("#ltabs").children].forEach((b,j)=>b.classList.toggle("on",i===j));
   const p=$("#lpane");p.innerHTML=`<h3>${L[i].h}</h3>${L[i].html}`;p.classList.remove("swap");void p.offsetWidth;p.classList.add("swap")}
